@@ -23,21 +23,11 @@ jobs:
           files=()
           while IFS= read -r -d '' f; do
             files+=("$f")
-          done < <(find . -maxdepth 1 -type f \( -name 'action.yml' -o -name 'action.yaml' \) -print0)
-          if [[ -d .github/workflows ]]; then
-            while IFS= read -r -d '' f; do
-              files+=("$f")
-            done < <(find .github/workflows -maxdepth 1 -type f \( -name '*.yml' -o -name '*.yaml' \) -print0)
-          fi
-          if [[ -d .github/actions ]]; then
-            while IFS= read -r -d '' f; do
-              files+=("$f")
-            done < <(find .github/actions -type f \( -name 'action.yml' -o -name 'action.yaml' \) -print0)
-          fi
+          done < <(git ls-files -z -- ':(glob)**/action.yml' ':(glob)**/action.yaml' '.github/workflows/*.yml' '.github/workflows/*.yaml')
           if (( ${#files[@]} == 0 )); then
             exit 0
           fi
-          if grep -Eni 'zizmor:[[:space:]]*ignore\[[^]]*(unpinned-uses|unpinned-images)' "${files[@]}"; then
+          if grep -Eni 'zizmor:[[:space:]]*ignore\[.*(unpinned-uses|unpinned-images)' "${files[@]}"; then
             echo "::error::Inline zizmor ignores for unpinned-uses or unpinned-images are not permitted."
             exit 1
           fi
